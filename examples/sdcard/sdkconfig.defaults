@@ -1,0 +1,2 @@
+# SDMMC example uses internal RAM and the common board console settings.
+# CONFIG_SPIRAM is not set

@@ -1,0 +1,15 @@
+config LCD_TOUCH_WAKE_FROM_POWERDOWN
+    bool
+    default y
+
+rsource "../../../components/esps31_32_board/Kconfig.lcd"
+
+menu "ESPS31-32-DevKit LVGL example"
+    config ESPS31_32_LVGL_BENCHMARK_ON_BOOT
+        bool "Start LVGL Benchmark at boot"
+        default n
+        depends on LV_USE_DEMO_BENCHMARK && LV_USE_PERF_MONITOR
+        help
+            Start the official LVGL benchmark as soon as the display is ready.
+            Use this option to benchmark the display without a touch panel.
+endmenu

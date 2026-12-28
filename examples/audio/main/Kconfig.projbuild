@@ -1,0 +1,7 @@
+menu "ESPS31-32-DevKit audio example"
+    config ESPS31_32_AUDIO_LOOPBACK
+        bool "Enable microphone-to-speaker loopback after greeting"
+        default n
+        help
+            Use low volume and separate the speaker from the microphone to avoid feedback.
+endmenu

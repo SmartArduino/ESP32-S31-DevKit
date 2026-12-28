@@ -1,0 +1,4 @@
+# The station scans once even if no SSID is configured.
+CONFIG_ESPS31_WIFI_SSID=""
+CONFIG_ESPS31_WIFI_PASSWORD=""
+# CONFIG_SPIRAM is not set

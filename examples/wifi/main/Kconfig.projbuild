@@ -1,0 +1,15 @@
+menu "ESPS31-32-DevKit Wi-Fi example"
+    config ESPS31_WIFI_SSID
+        string "2.4 GHz Wi-Fi SSID (empty for scan only)"
+        default ""
+        help
+            Leave this empty to scan nearby access points without joining a network.
+
+    config ESPS31_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+        depends on ESPS31_WIFI_SSID != ""
+        help
+            Enter the 8 to 63 byte passphrase for your test network. This value is
+            included in the generated sdkconfig and application image.
+endmenu

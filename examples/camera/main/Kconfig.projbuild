@@ -1,0 +1,7 @@
+rsource "../../../components/esps31_32_board/Kconfig.lcd"
+
+config ESPS31_32_CAMERA_UXGA
+    bool
+    default y
+    select CAMERA_GC2145
+    select CAMERA_GC2145_DVP_RGB565_BE_1600X1200_13FPS

@@ -1,0 +1,15 @@
+menu "ESPS31-32-DevKit LCD"
+    choice ESPS31_32_RGB565_ROUTE
+        prompt "RGB565 output color routing"
+        default ESPS31_32_RGB565_NATIVE
+
+        config ESPS31_32_RGB565_NATIVE
+            bool "Schematic RGB order"
+
+        config ESPS31_32_RGB565_SWAP_RB
+            bool "Exchange red and blue"
+
+        config ESPS31_32_RGB565_CYCLE
+            bool "Three-channel exchange (diagnostic)"
+    endchoice
+endmenu

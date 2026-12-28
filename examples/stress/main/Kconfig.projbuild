@@ -1,0 +1,208 @@
+rsource "../../../components/esps31_32_board/Kconfig.lcd"
+
+menu "LCD touch and animation test"
+
+    config LCD_TOUCH_TEST_UI
+        bool "Touch UI and refresh-rate animation"
+        default y
+        help
+            Draw touch trails, buttons, animation and measured refresh rates.
+            Disable to restore the original camera-only preview.
+
+    config LCD_TOUCH_STANDALONE
+        bool "Dedicated LCD and touch test (optional GC2145 stress preview)"
+        depends on LCD_TOUCH_TEST_UI
+        default y
+        help
+            Initialize a dedicated-lifetime I2C bus after the LCD SPI pins are
+            released. The optional stress preview reuses this same I2C bus.
+            Disable to restore the camera preview with the touch overlay.
+
+    config LCD_TOUCH_GLITCH_FILTER
+        int "Standalone I2C glitch filter cycles (0 baseline, 7 comparison)"
+        depends on LCD_TOUCH_STANDALONE
+        range 0 7
+        default 0
+        help
+            Keep the configured SCL rate and clock-stretch wait unchanged.
+            Compare 0 against the SDK-recommended typical value 7 separately.
+            This setting is not a proven touch fix.
+
+    config LCD_STATIC_GHOST_DIAG
+        bool "Freeze identical static frames before and during touch init"
+        depends on LCD_TOUCH_STANDALONE
+        default n
+        help
+            Show a fixed high-contrast pattern for 10 seconds before touch I2C,
+            then keep it unchanged for another 10 seconds after touch init.
+            No screen refresh-rate or reset waveform changes.
+
+    config LCD_STRESS_TEST
+        bool "Full-screen LCD, touch, CPU and PSRAM stress test"
+        depends on LCD_TOUCH_STANDALONE && !LCD_STATIC_GHOST_DIAG
+        default y
+        select FREERTOS_GENERATE_RUN_TIME_STATS
+        help
+            Boot with CPU and memory load. Select BASE, CPU or CPU+RAM
+            on screen. UART prints one summary per second instead of raw reads.
+            Disable for the original standalone counter or boot read verification.
+
+    config LCD_STRESS_CAMERA
+        bool "Show live GC2145 preview during the stress test"
+        depends on LCD_STRESS_TEST
+        default y
+        select CAMERA_GC2145
+        select CAMERA_GC2145_DVP_YUV422_YUYV_320X240_13FPS
+        help
+            Use 10 MHz XCLK and one DVP acquisition per preview frame.
+            Disable for the full-screen animation without an active sensor.
+
+    config LCD_STRESS_AUDIO
+        bool "Play continuous instrumental music on ES8311 during the stress test"
+        depends on LCD_STRESS_TEST
+        default y
+        help
+            Start playback ten seconds after UI startup. Share I2C0 with
+            touch and camera. The top-right button stops or restarts output.
+            Disable to omit the audio hardware entirely for comparison.
+
+    config LCD_STATIC_HOLD_ONLY
+        bool "Hold immutable LCD diagnostic forever; no touch or UI task"
+        depends on LCD_STATIC_GHOST_DIAG
+        default n
+        help
+            Do not create the touch I2C bus or return to the COUNT page.
+            Both framebuffers contain identical static data; RGB scan continues.
+            This is a display isolation diagnostic, not a touch test.
+
+    config LCD_TOUCH_WAKE_FROM_POWERDOWN
+        bool "Allow one documented Power Down-bit clear after stable status/control reads"
+        depends on LCD_TOUCH_STANDALONE
+        default y
+        help
+            ST7102 Protocol A p15/p16: status3=SmartWakeup, control0x0002 bit1
+            is Power Down. Only clear bit1 when three reads agree, bit1 is set,
+            reset/reserved bits are zero and status stays3/5/6 with no error.
+            Never writes reset, firmware, reserved bits or unknown wake commands.
+
+    config LCD_TOUCH_SWAP_XY
+        bool "Swap touch X/Y before scaling"
+        depends on LCD_TOUCH_TEST_UI
+        default n
+
+    config LCD_TOUCH_I2C_TRACE
+        bool "Log touch I2C transactions, phases, timing and GPIO levels"
+        depends on LCD_TOUCH_TEST_UI
+        default y
+        help
+            Log after each complete STOP-separated transaction, so UART output
+            cannot extend the gap between register-address write and receive.
+            Initialization, errors and two-second health checks are always
+            logged; ordinary successful report reads use the rate limit below.
+
+    config LCD_TOUCH_I2C_TRACE_DATA
+        bool "Include raw I2C transmit/receive bytes"
+        depends on LCD_TOUCH_I2C_TRACE
+        default y
+        help
+            Failed receive buffers are explicitly marked invalid/partial and
+            prefilled with A5. They are never treated as valid touch data.
+
+    config LCD_TOUCH_SIMPLE_LOG
+        bool "Print only register address and received bytes"
+        depends on LCD_TOUCH_I2C_TRACE
+        default y
+        help
+            Use plain lines such as 0x000A: 00 00. Failed reads print ERR.
+            Suppress application logs so the UART remains easy to read.
+
+    config LCD_TOUCH_I2C_SELFTEST
+        bool "Run boot-only read-only I2C transport comparison"
+        depends on LCD_TOUCH_STANDALONE
+        default n
+        help
+            Compare SCL rates, STOP gaps and combined reads without retrying,
+            writing TP registers, changing display settings or pulsing reset.
+            Prints one summary per profile. Disable for normal board testing.
+
+    config LCD_TOUCH_I2C_CAPTURE
+        bool "Passively capture hardware I2C signals with RMT"
+        depends on LCD_TOUCH_I2C_SELFTEST
+        default n
+        help
+            RMT only observes SDA/SCL; I2C transactions use the hardware master.
+
+    config LCD_TOUCH_I2C_READ_VERIFY
+        bool "Verify 2000 real register reads while the test UI is running"
+        depends on LCD_TOUCH_STANDALONE && !LCD_STRESS_TEST
+        default n
+        help
+            Use the production hardware-I2C read path with no retries. Print
+            one summary after checking status and fixed identity fields.
+
+    config LCD_TOUCH_I2C_TRACE_LIMIT
+        int "Successful report transactions logged per two seconds (0=unlimited)"
+        depends on LCD_TOUCH_I2C_TRACE
+        range 0 1000
+        default 8
+        help
+            Limit only routine successful input transfers. Unlimited output can
+            saturate the 115200 baud UART and change the test timing.
+
+    config LCD_TOUCH_DIAGNOSTICS_ON_INIT_FAILURE
+        bool "Continue read-only two-second diagnostics after touch init fails"
+        depends on LCD_TOUCH_TEST_UI
+        default y
+        help
+            Preserve the original initialization error and publish no input.
+            A single task continues status, scan counter and identity reads.
+            Scan/identity reads require a fresh Normal status. No reset, bus
+            recovery, register writes or firmware update is performed by it.
+
+    config LCD_TOUCH_MIRROR_X
+        bool "Mirror touch X after scaling"
+        depends on LCD_TOUCH_TEST_UI
+        default n
+
+    config LCD_TOUCH_MIRROR_Y
+        bool "Mirror touch Y after scaling"
+        depends on LCD_TOUCH_TEST_UI
+        default n
+
+endmenu
+
+menu "LCD project Wi-Fi hotspot"
+
+    config LCD_WIFI_AP_ENABLED
+        bool "Enable Wi-Fi hotspot (RF)"
+        default n
+        help
+            Disabled by default: do not initialize or start the Wi-Fi driver.
+            Enable only when Wi-Fi operation is required.
+
+    config LCD_WIFI_AP_SSID
+        string "Hotspot SSID"
+        default "ESP32S31-LCD"
+        help
+            Hotspot name, 1 to 32 bytes in UTF-8.
+
+    config LCD_WIFI_AP_PASSWORD
+        string "Hotspot WPA2 password"
+        default "Esp32S31!"
+        help
+            Test password. Change it before deploying the device.
+            Use 8 to 63 printable ASCII characters. Empty passwords are rejected.
+            This value is stored in sdkconfig and the firmware, not in serial logs.
+
+    config LCD_WIFI_AP_CHANNEL
+        int "Hotspot channel (2.4 GHz)"
+        range 1 11
+        default 1
+
+    config LCD_WIFI_AP_MAX_CONNECTIONS
+        int "Maximum connected clients"
+        range 1 4
+        default 4
+
+endmenu
+
