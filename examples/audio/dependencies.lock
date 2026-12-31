@@ -12,7 +12,7 @@ dependencies:
   idf:
     source:
       type: idf
-    version: 6.2.0
+    version: 6.1.1
 direct_dependencies:
 - espressif/esp_codec_dev
 manifest_hash: 9ed7f130365cc063bac5b3b74367fb6ca429d4a70e051d2c76e55d9a653e12ba

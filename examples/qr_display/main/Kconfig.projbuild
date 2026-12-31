@@ -1,0 +1,9 @@
+config LCD_TOUCH_WAKE_FROM_POWERDOWN
+    bool
+    default y
+
+rsource "../../../components/esps31_32_board/Kconfig.lcd"
+
+config DEVKIT_QR_TEXT
+    string "QR code text or URL"
+    default "https://github.com/doit-open-org/ESPS31-32"

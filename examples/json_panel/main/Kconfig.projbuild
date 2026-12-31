@@ -1,0 +1,5 @@
+config LCD_TOUCH_WAKE_FROM_POWERDOWN
+    bool
+    default y
+
+rsource "../../../components/esps31_32_board/Kconfig.lcd"

@@ -58,12 +58,12 @@ dependencies:
   idf:
     source:
       type: idf
-    version: 6.2.0
+    version: 6.1.1
 direct_dependencies:
 - espressif/esp_cam_sensor
 - espressif/esp_codec_dev
 - espressif/esp_sccb_intf
 - idf
-manifest_hash: 94ac322af4504f7b84299e2d813fb5a0b7f3f2168092b7977eeaf19ff3b08b0d
+manifest_hash: 40116214455ba054231bf4064a6c66befc0098cad9e5a0a45c0491726c4ef599
 target: esp32s31
 version: 3.0.0

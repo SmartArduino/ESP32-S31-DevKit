@@ -57,6 +57,7 @@ static void on_click(lv_event_t *event)
 {
     lv_obj_t *label = lv_event_get_user_data(event);
     lv_label_set_text_fmt(label, "Touches: %u", ++s_clicks);
+    ESP_LOGI(TAG, "Button clicks: %u", s_clicks);
 }
 
 #if LV_USE_DEMO_BENCHMARK && LV_USE_PERF_MONITOR
@@ -170,6 +171,7 @@ void app_main(void)
         lv_indev_set_read_cb(input, read_touch);
     }
     create_ui(touch_ready);
+    ESP_LOGI(TAG, "Touch ready: %s", touch_ready ? "yes" : "no");
     ESP_LOGI(TAG, "%s LVGL ready (%dx%d)", ESPS31_32_BOARD_NAME, LCD_H_RES, LCD_V_RES);
 #if CONFIG_ESPS31_32_LVGL_BENCHMARK_ON_BOOT
     start_benchmark(NULL);

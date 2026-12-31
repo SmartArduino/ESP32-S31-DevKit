@@ -1,8 +1,18 @@
 中文 | [English](README_EN.md)
 
-# ESPS31-32-DevKit
+# ESP32-S31-DevKit
 
 **ESPS31-32-DevKit** 开发板采用 **ESPS31-32** 模组，主控为乐鑫 **ESP32-S31**。本项目适配 v1.0 板卡，包含 ESP-IDF 例程、板级组件、原理图和开发文档。
+
+![License](https://img.shields.io/badge/license-Apache--2.0-blue)
+
+项目默认使用 Apache-2.0。个别文件和例程受其目录内注明的第三方许可证约束，尤其是采用 GPL-3.0 的网络音频播放器。详见 [第三方许可证说明](THIRD_PARTY_NOTICES.md)。
+
+<p align="center">
+  <img src="hardware/board.png" width="220" alt="ESPS31-32-DevKit v1.0">
+</p>
+
+[接口标注](hardware/connectors.png) · [外形尺寸](hardware/dimensions.png)
 
 ## 快速开始
 
@@ -38,6 +48,26 @@ idf.py --preview build
 | [bluetooth_classic](examples/bluetooth_classic/) | Bluedroid 经典蓝牙配对与 SPP 回显 | SPP/RFCOMM 客户端 |
 | [stress](examples/stress/) | 显示、相机、音频、TF、双核 CPU 和 PSRAM 联调 | 按需接入各测试外设 |
 
+### 屏幕应用
+
+三个例程共用 [ST7102 显示循环](components/devkit_ui/)，各自生成独立固件。加载 ESP-IDF v6.1.1 后在根目录运行 `./tools/check_display.sh`，可复现主机输入测试、构建和镜像校验。实测范围见[验证记录](docs/validation.md)。
+
+- [lvgl_widgets](examples/lvgl_widgets/) — LVGL 触控控件
+- [qr_display](examples/qr_display/) — 二维码显示
+- [json_panel](examples/json_panel/) — 串口 JSON 仪表盘
+
+### 网络应用
+
+以下工程各自生成固件，无需连接屏幕。首次构建前在仓库根目录运行 `python3 tools/setup_network.py`，或按例程说明只下载所需依赖。
+
+| 目录 | 功能 | 所需外设 |
+| --- | --- | --- |
+| [gpio_viewer](examples/gpio_viewer/) | 浏览器查看数字 GPIO 状态 | 开发板、2.4 GHz 路由器 |
+| [web_camera](examples/web_camera/) | 浏览器预览与保存 JPEG | GC2145、2.4 GHz 路由器 |
+| [web_radio](examples/web_radio/) | 串口选台、播放网络音频和调音量 | ES8311、喇叭、2.4 GHz 路由器 |
+
+[网络组件说明](components/esps31_32_network/)包含依赖、配网和验证方法。仅在受信任的局域网测试，网页未设置登录验证。**web_radio 使用独立的 2 MiB 应用分区，烧录前请核对现有分区并备份。**
+
 ## 文档与硬件资料
 
 | 文档 | 内容 |
@@ -62,9 +92,9 @@ idf.py --preview build
 
 | ESP-IDF | 编译结果（`esp32s31`） |
 | --- | --- |
-| v6.1.1 | 以上 8 个例程均已生成固件 |
-| v6.2-beta1 | 同一套 8 个例程均已生成固件 |
+| v6.1.1 | 全部 14 个独立工程通过构建及镜像检查 |
+| v6.2-beta1 | 原有 8 个例程均已生成固件 |
 
 官方 ESP-IDF 6.0.x 缺少 ESP32-S31 目标，需使用 6.1 或更新版本。[乐鑫 ESP-IDF 6.1 发布说明](https://github.com/espressif/esp-idf/releases/tag/v6.1)
 
-本项目的验证覆盖编译与固件生成，各外设的实际收发及交互仍需上板测试。
+加载 ESP-IDF v6.1.1 后执行 `./tools/check_all.sh` 可复查所有工程，不会烧录。各例程的实测结果和限制见[实板验证记录](docs/validation.md)。

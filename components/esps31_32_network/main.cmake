@@ -1,0 +1,23 @@
+set(dep "${CMAKE_CURRENT_LIST_DIR}/../../deps")
+set(core "${dep}/arduino-esp32")
+set(dirs "${core}/cores/esp32")
+foreach(lib Hash FS Network WiFi ESPmDNS SPI SD SD_MMC)
+    list(APPEND dirs "${core}/libraries/${lib}/src")
+endforeach()
+if(S31_APP STREQUAL "gpio_viewer")
+    list(APPEND dirs "${dep}/AsyncTCP/src" "${dep}/ESPAsyncWebServer/src" "${dep}/gpio_viewer/src")
+elseif(S31_APP STREQUAL "web_radio")
+    list(APPEND dirs "${dep}/ESP32-audioI2S/src")
+    file(GLOB_RECURSE audio "${dep}/ESP32-audioI2S/src/*.cpp")
+endif()
+set(src main.cpp ${audio})
+foreach(dir IN LISTS dirs)
+    file(GLOB files "${dir}/*.c" "${dir}/*.cpp")
+    list(APPEND src ${files})
+endforeach()
+idf_component_register(SRCS ${src} INCLUDE_DIRS ${dirs} "${core}/variants/esp32s31"
+    "${CMAKE_CURRENT_LIST_DIR}")
+target_compile_definitions(${COMPONENT_LIB} PRIVATE ARDUINO=10812 ARDUINO_ARCH_ESP32
+    ARDUINO_ESP32S31_DEV ARDUINO_BOARD="ESP32S31_DEV" ARDUINO_VARIANT="esp32s31"
+    ESP32=ESP32 BOARD_HAS_PSRAM)
+target_compile_options(${COMPONENT_LIB} PRIVATE -Wno-error)

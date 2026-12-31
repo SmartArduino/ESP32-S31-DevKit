@@ -247,9 +247,15 @@ static esp_err_t audio_setup(i2c_master_bus_handle_t bus, bool stress_mode)
         .codec_if = codec_if,
         .data_if = data_if,
     };
-    s_codec = esp_codec_dev_new(&dev_cfg);
+    /* 编解码器首次设置采样格式前会先停用两个通道。 */
+    err = i2s_channel_enable(tx);
+    bool tx_started = err == ESP_OK;
+    if (tx_started) err = i2s_channel_enable(rx);
+    if (err == ESP_OK) s_codec = esp_codec_dev_new(&dev_cfg);
     if (s_codec == NULL) {
-        ESP_LOGE(TAG, "codec device alloc failed");
+        ESP_LOGE(TAG, "codec setup failed (%s)", err == ESP_OK ? "allocation" : esp_err_to_name(err));
+        if (err == ESP_OK) i2s_channel_disable(rx);
+        if (tx_started) i2s_channel_disable(tx);
         audio_codec_delete_codec_if(codec_if);
         audio_codec_delete_gpio_if(es_cfg.gpio_if);
         audio_codec_delete_data_if(data_if);
